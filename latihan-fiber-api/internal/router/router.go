@@ -1,9 +1,9 @@
 package router
 
 import (
-	"latihan-fiber-api/internal/handler"
-
 	"github.com/gofiber/fiber/v3"
+	"latihan-fiber-api/internal/handler"
+	"latihan-fiber-api/internal/middleware"
 )
 
 func Daftarkan(app *fiber.App) {
@@ -16,24 +16,18 @@ func Daftarkan(app *fiber.App) {
 		})
 	})
 
-	// Rute Program Studi (Tugas 2 Modul 7)
-	api.Get("/program-studi", handler.DaftarProgramStudi)
+	api.Post("/auth/registrasi", handler.Registrasi)
+	api.Post("/auth/login", handler.Login)
 
-	// Rute Mahasiswa (Modul 6 & 7)
-	mahasiswa := api.Group("/mahasiswa")
+	terlindungi := api.Group("", middleware.Autentikasi())
+	terlindungi.Get("/auth/profil", handler.Profil)
+	terlindungi.Post("/auth/segarkan", handler.SegarkanToken)
+	terlindungi.Post("/auth/logout", handler.Logout)
+
+	mahasiswa := terlindungi.Group("/mahasiswa")
 	mahasiswa.Get("/", handler.DaftarMahasiswa)
-	mahasiswa.Post("/", handler.BuatMahasiswa)
-	mahasiswa.Get("/nim/:nim", handler.DetailMahasiswaByNim)
 	mahasiswa.Get("/:id", handler.DetailMahasiswa)
-	mahasiswa.Put("/:id", handler.PerbaruiMahasiswa)
-	mahasiswa.Delete("/:id", handler.HapusMahasiswa)
-	mahasiswa.Post("/:id/restore", handler.PulihkanMahasiswa)
-
-	// Rute Matakuliah (Tugas 1 Modul 7)
-	matakuliah := api.Group("/matakuliah")
-	matakuliah.Get("/", handler.DaftarMatakuliah)
-	matakuliah.Post("/", handler.BuatMatakuliah)
-	matakuliah.Get("/:id", handler.DetailMatakuliah)
-	matakuliah.Put("/:id", handler.PerbaruiMatakuliah)
-	matakuliah.Delete("/:id", handler.HapusMatakuliah)
+	mahasiswa.Post("/", handler.BuatMahasiswa, middleware.HanyaPeran("admin", "dosen"))
+	mahasiswa.Put("/:id", handler.PerbaruiMahasiswa, middleware.HanyaPeran("admin", "dosen"))
+	mahasiswa.Delete("/:id", handler.HapusMahasiswa, middleware.HanyaPeran("admin"))
 }

@@ -2,32 +2,49 @@ package config
 
 import (
 	"os"
+	"strconv"
 
 	"github.com/joho/godotenv"
 )
 
 type Konfigurasi struct {
-	NamaAplikasi string
 	Port         string
-	Lingkungan   string
+	NamaApp      string
+	NamaAplikasi string
 	DbHost       string
 	DbPort       string
-	DbNama       string
 	DbUser       string
+	DbPengguna   string
 	DbSandi      string
+	DbNama       string
+	JwtSecret    string
+	JwtTtlMenit  int
 }
 
 func Muat() Konfigurasi {
-	godotenv.Load()
+	_ = godotenv.Load()
+
+	ttl, err := strconv.Atoi(ambil("JWT_TTL_MENIT", "120"))
+	if err != nil {
+		ttl = 120
+	}
+
+	user := ambil("DB_USER", ambil("DB_PENGGUNA", "root"))
+	port := ambil("APP_PORT", ambil("PORT", "3000"))
+	namaApp := ambil("APP_NAME", ambil("NAMA_APLIKASI", ambil("NAMA_APP", "API Praktikum")))
+
 	return Konfigurasi{
-		NamaAplikasi: ambil("APP_NAME", "Fiber API"),
-		Port:         ambil("APP_PORT", "3000"),
-		Lingkungan:   ambil("APP_ENV", "local"),
+		Port:         port,
+		NamaApp:      namaApp,
+		NamaAplikasi: namaApp,
 		DbHost:       ambil("DB_HOST", "127.0.0.1"),
 		DbPort:       ambil("DB_PORT", "3306"),
-		DbNama:       ambil("DB_NAME", "pemweb2_fiber"),
-		DbUser:       ambil("DB_USER", "root"),
-		DbSandi:      ambil("DB_PASS", "933333"),
+		DbUser:       user,
+		DbPengguna:   user,
+		DbSandi:      ambil("DB_SANDI", ambil("DB_PASS", "")),
+		DbNama:       ambil("DB_NAMA", ambil("DB_NAME", "pemweb2_fiber")),
+		JwtSecret:    ambil("JWT_SECRET", "rahasia-bawaan"),
+		JwtTtlMenit:  ttl,
 	}
 }
 
